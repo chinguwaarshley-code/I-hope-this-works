@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SneakyLink - Footwear E-Commerce & Vault</title>
+  <link rel="stylesheet" href="/css/sneakylink.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">SL</div>
+      <div>Sneaky<span class="accent">Link</span></div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-btn active" data-nav="storefront" onclick="switchView('storefront')">Storefront</button>
+      <button class="nav-btn" data-nav="checkout" onclick="switchView('checkout')">Checkout & Fulfillment</button>
+      <button class="nav-btn" data-nav="feedback" onclick="switchView('feedback')">Reviews & Feedback</button>
+      <button class="nav-btn" data-nav="manager" id="navManagerBtn" onclick="switchView('manager')">Manager Portal (Locked)</button>
+      <button class="nav-btn" data-nav="auth" onclick="switchView('auth')">Role Switch</button>
+    </nav>
+
+    <div class="role-pill" id="roleBadge">
+      <span class="role-dot"></span>
+      <span>Loading session...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Obsidian & Cobalt <span style="color:#38bdf8;">Footwear Vault</span></h1>
+        <p>48 curated silhouettes across running, basketball, trail, skate, boots, and lifestyle. Filter by colorway, US size, and material, reserve via persistent cart, and schedule courier delivery or store pickup.</p>
+      </div>
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="num" id="statTotalModels">48</div>
+          <div class="lbl">Catalog Models</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statShowingCount">48</div>
+          <div class="lbl">Matching Pairs</div>
+        </div>
+      </div>
+    </section>
+
+    <section data-view="storefront" class="storefront-grid">
+      <aside class="panel">
+        <h2 class="panel-title">Filter Footwear</h2>
+        <div class="field">
+          <label for="filterSearch">Search Model, Brand or SKU</label>
+          <input class="input" id="filterSearch" type="text" placeholder="e.g. Cobalt, Runner, SL-1001" />
+        </div>
+        <div class="field">
+          <label for="filterColorway">Colorway</label>
+          <select class="select" id="filterColorway">
+            <option value="ALL">All Colorways</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterMaterial">Material</label>
+          <select class="select" id="filterMaterial">
+            <option value="ALL">All Materials</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterSize">Size Availability (US)</label>
+          <select class="select" id="filterSize">
+            <option value="">Any Size</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary" style="width:100%;" onclick="
+          document.getElementById('filterSearch').value='';
+          document.getElementById('filterColorway').value='ALL';
+          document.getElementById('filterMaterial').value='ALL';
+          document.getElementById('filterSize').value='';
+          loadShoes();
+        ">Reset Filters</button>
+      </aside>
+
+      <div>
+        <div class="shoe-grid" id="shoeGrid"></div>
+      </div>
+
+      <aside class="panel">
+        <h2 class="panel-title">
+          <span>Persistent Cart</span>
+          <span class="badge badge-REVIEW" id="cartCountBadge">0 pairs</span>
+        </h2>
+        <div id="cartItemsList"></div>
+        <div style="border-top:1px solid var(--border-subtle);padding-top:0.8rem;margin-top:0.6rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.8rem;">
+            <strong>Subtotal</strong>
+            <strong id="cartSubtotal" style="color:#38bdf8;">$0.00</strong>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" onclick="switchView('checkout')">Proceed to Checkout</button>
+        </div>
+      </aside>
+    </section>
+
+    <section data-view="checkout" class="hidden">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.4rem;">
+        <form class="panel" id="checkoutForm">
+          <h2 class="panel-title">Shipping, Pickup & Payment</h2>
+          <div class="field">
+            <label for="coName">Full Name</label>
+            <input class="input" id="coName" required placeholder="Jordan Vance" />
+          </div>
+          <div class="field">
+            <label for="coEmail">Email Address</label>
+            <input class="input" id="coEmail" type="email" required placeholder="jordan@example.com" />
+          </div>
+          <div class="field">
+            <label for="checkoutSchedule">Dynamic Delivery Date / In-Store Pickup Window</label>
+            <select class="select" id="checkoutSchedule" required></select>
+          </div>
+
+          <div id="shippingFieldsBox">
+            <div class="field">
+              <label for="coAddress">Street Address</label>
+              <input class="input" id="coAddress" placeholder="742 Sapphire Way" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+              <div class="field">
+                <label for="coCity">City</label>
+                <input class="input" id="coCity" placeholder="Metro City" />
+              </div>
+              <div class="field">
+                <label for="coPostal">Postal Code</label>
+                <input class="input" id="coPostal" placeholder="90210" />
+              </div>
+            </div>
+          </div>
+
+          <div id="pickupFieldsBox" class="hidden" style="background:rgba(37,99,235,0.12);border:1px solid var(--border-strong);border-radius:10px;padding:0.75rem;margin-bottom:0.9rem;">
+            <strong style="color:#38bdf8;">Selected Pickup Location:</strong>
+            <div id="pickupLocationPreview" class="shoe-meta" style="margin-top:0.25rem;"></div>
+          </div>
+
+          <div class="field">
+            <label for="coPaymentMethod">Payment Method</label>
+            <select class="select" id="coPaymentMethod">
+              <option value="Card">Credit / Debit Card</option>
+              <option value="Apple Pay">Apple Pay / Digital Wallet</option>
+              <option value="PayPal">PayPal Express</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="coPaymentRef">Card Number / Payment Token</label>
+            <input class="input" id="coPaymentRef" required placeholder="4532 **** **** 8842" />
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%;">Complete Order</button>
+        </form>
+
+        <div>
+          <div class="panel" style="margin-bottom:1rem;">
+            <h2 class="panel-title">Order Summary</h2>
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+              <span>Footwear Subtotal</span>
+              <strong id="checkoutSubtotal">$0.00</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+              <span>Fulfillment Fee</span>
+              <strong id="checkoutFee">$0.00</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border-subtle);padding-top:0.6rem;font-size:1.1rem;">
+              <strong>Total Due</strong>
+              <strong id="checkoutTotal" style="color:#38bdf8;">$0.00</strong>
+            </div>
+          </div>
+          <div id="orderConfirmationBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-view="feedback" class="hidden">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.4rem;">
+        <form class="panel" id="feedbackForm">
+          <h2 class="panel-title">Post Compliment, Review or Complaint</h2>
+          <div class="field">
+            <label for="feedbackAuthor">Your Name</label>
+            <input class="input" id="feedbackAuthor" required placeholder="Alex Morgan" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+            <div class="field">
+              <label for="feedbackType">Post Type</label>
+              <select class="select" id="feedbackType">
+                <option value="COMPLIMENT">Compliment</option>
+                <option value="REVIEW">Review</option>
+                <option value="COMPLAINT">Complaint</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="feedbackRating">Rating (1-5)</label>
+              <select class="select" id="feedbackRating">
+                <option value="5">5 Stars - Exceptional</option>
+                <option value="4">4 Stars - Great</option>
+                <option value="3">3 Stars - Average</option>
+                <option value="2">2 Stars - Subpar</option>
+                <option value="1">1 Star - Poor</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="feedbackShoeId">Footwear Model (Optional)</label>
+            <select class="select" id="feedbackShoeId"></select>
+          </div>
+          <div class="field">
+            <label for="feedbackTitle">Headline</label>
+            <input class="input" id="feedbackTitle" required placeholder="Summarize your experience" />
+          </div>
+          <div class="field">
+            <label for="feedbackMessage">Details</label>
+            <textarea class="textarea" id="feedbackMessage" rows="4" required placeholder="Share your compliment, fit review, or complaint..."></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%;">Publish Feedback Post</button>
+        </form>
+
+        <div>
+          <div class="panel" style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+            <h2 class="panel-title" style="margin:0;">Community Wall</h2>
+            <select class="select" id="feedbackTypeFilter" style="width:auto;" onchange="loadFeedback()">
+              <option value="ALL">All Posts</option>
+              <option value="COMPLIMENT">Compliments</option>
+              <option value="REVIEW">Reviews</option>
+              <option value="COMPLAINT">Complaints</option>
+            </select>
+          </div>
+          <div id="feedbackList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-view="manager" class="hidden">
+      <div class="panel" style="margin-bottom:1.25rem;">
+        <h2 class="panel-title">Add New Footwear Model to Catalog</h2>
+        <form id="newShoeForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0.75rem;">
+          <input class="input" id="newShoeName" placeholder="Model Name" required />
+          <input class="input" id="newShoeBrand" placeholder="Brand" required />
+          <input class="input" id="newShoeCategory" placeholder="Category (e.g. Running)" required />
+          <input class="input" id="newShoeColorway" placeholder="Colorway (e.g. Cobalt / Black)" required />
+          <input class="input" id="newShoeMaterial" placeholder="Material (e.g. Suede)" required />
+          <input class="input" id="newShoeMinSize" type="number" step="0.5" value="7.0" required />
+          <input class="input" id="newShoeMaxSize" type="number" step="0.5" value="13.0" required />
+          <input class="input" id="newShoePrice" type="number" step="0.01" placeholder="Price ($)" required />
+          <input class="input" id="newShoeStock" type="number" min="0" placeholder="Stock Qty" required />
+          <input class="input" id="newShoeImage" placeholder="Image URL" required />
+          <input class="input" id="newShoeDesc" placeholder="Description" required />
+          <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.85rem;">
+            <input type="checkbox" id="newShoeFeatured" /> Featured
+          </label>
+          <button class="btn btn-primary" type="submit">Create Model</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Live Inventory, Pricing & Imagery Editor</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Model Name</th>
+                <th>Colorway</th>
+                <th>Material</th>
+                <th>Price ($)</th>
+                <th>Stock</th>
+                <th>Image URL</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="managerInventoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section data-view="auth" class="hidden">
+      <div class="panel" style="max-width:520px;margin:0 auto;">
+        <h2 class="panel-title">Role-Based Access Selection</h2>
+        <p class="shoe-meta" style="margin-bottom:1rem;">
+          Customers proceed directly to the footwear storefront. Selecting <strong>Manager</strong> requires the manager passcode (default: <code>SL-MGR-2026!</code> or <code>SNEAKYLINK_MANAGER_PASSCODE</code>).
+        </p>
+        <form id="roleAuthForm">
+          <div class="field">
+            <label for="authNameInput">Display Name</label>
+            <input class="input" id="authNameInput" placeholder="Enter your name" />
+          </div>
+          <div class="field">
+            <label for="authRoleSelect">Select Role</label>
+            <select class="select" id="authRoleSelect">
+              <option value="CUSTOMER">Customer (Direct Storefront Access)</option>
+              <option value="MANAGER">Manager (Backend Inventory & Moderation)</option>
+            </select>
+          </div>
+          <div class="field hidden" id="passcodeField">
+            <label for="authPasscodeInput">Manager Passcode</label>
+            <input class="input" id="authPasscodeInput" type="password" placeholder="Enter manager passcode" />
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%;">Continue</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/js/sneakylink.js"></script>
+</body>
+</html>
